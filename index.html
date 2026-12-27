@@ -947,15 +947,15 @@ const cnt=k=>SL[cs].cards.filter(x=>x==k).length;
 const foOwn=k=>Math.min((RW.fo&&RW.fo[k])||0,own(k));
 /* s.fo[k] = จำนวนใบฟอยของการ์ด k ที่ใส่ในเด็คนี้ (เด็คเก่าที่ยังไม่มีค่า ใช้ฟอยก่อนเหมือนที่เคยแสดง) */
 function foFix(s){const n={},first=!s.fo,o=s.fo||{},r={};s.cards.forEach(k=>n[k]=(n[k]||0)+1);
- for(const k in n){const F=foOwn(k);let f=first?F:(o[k]||0);f=Math.max(f,n[k]-(own(k)-F));f=Math.min(f,F,n[k]);if(f>0)r[k]=f}s.fo=r;const an={};for(const k in s.an||{})if(RW.an&&RW.an[k]&&(n[k]||0)-(r[k]||0)>0)an[k]=1;s.an=an}
+ for(const k in n){const F=foOwn(k);let f=first?F:(o[k]||0);f=Math.max(f,n[k]-(own(k)-F));f=Math.min(f,F,n[k]);if(f>0)r[k]=f}s.fo=r;const an={};for(const k in s.an||{})if(RW.an&&RW.an[k]&&(n[k]||0)-(r[k]||0)>0)an[k]=Math.min(+s.an[k],+RW.an[k],n[k]-(r[k]||0));s.an=an}
 function anPop(k){const c=window.ANCUT&&ANCUT[k];return c?`<span class=anp><img src="${c}" alt=""${k=='sksluck'?' style="transform:scaleX(-1)"':''}></span>`:''}
 function deckR(){const s=SL[cs];s.cards.sort((a,b)=>(T[a].c||0)-(T[b].c||0)||a.localeCompare(b));
-foFix(s);const seen={};$('#dk').innerHTML=s.cards.map((k,i)=>{seen[k]=(seen[k]||0)+1;const an=!!s.an[k]&&seen[k]==cnt(k),f=!an&&seen[k]>cnt(k)-(s.fo[k]||0)-(s.an[k]||0);return `<div class="th art i-${k} ${eC(k)}" data-k="${k}" data-a="dr" data-i="${i}"${f?' data-fo="1"':''}${an?' data-an="1"':''}>${an?anPop(k):''}<div class=nm style="height:16px;font-size:7px">${an?'🌟':f?'✨':''}${T[k].n}</div></div>`}).join('')+'<div class="th em"></div>'.repeat(25-s.cards.length);
+foFix(s);const seen={};$('#dk').innerHTML=s.cards.map((k,i)=>{seen[k]=(seen[k]||0)+1;const an=seen[k]>cnt(k)-(s.an[k]||0),f=!an&&seen[k]>cnt(k)-(s.fo[k]||0)-(s.an[k]||0);return `<div class="th art i-${k} ${eC(k)}" data-k="${k}" data-a="dr" data-i="${i}"${f?' data-fo="1"':''}${an?' data-an="1"':''}>${an?anPop(k):''}<div class=nm style="height:16px;font-size:7px">${an?'🌟':f?'✨':''}${T[k].n}</div></div>`}).join('')+'<div class="th em"></div>'.repeat(25-s.cards.length);
 $('#cnt').textContent=s.cards.length+'/25';$('#inf').innerHTML=info(dsel);save()}
 function poolR(){const el=LD[SL[cs].lid].e;let ks=POOL.filter(k=>{const d=T[k];return own(k)>0&&(!F.e||d.e==F.e||(d.e=='duo'&&d.es.indexOf(F.e)>=0))&&(!F.t||d.t==F.t)&&(F.c===''||d.c==+F.c)&&(F.l===''||(d.lv!=null&&d.lv==+F.l))&&(!F.q||d.n.includes(F.q))});
 const kf={cost:d=>d.c??-1,atk:d=>d.a??-1,hp:d=>d.h??-1,level:d=>d.lv??-1};
 ks.sort((a,b)=>F.s=='name'?F.d*T[a].n.localeCompare(T[b].n,'th'):(F.d*(kf[F.s](T[a])-kf[F.s](T[b]))||T[a].n.localeCompare(T[b].n,'th')));
-foFix(SL[cs]);$('#pl').innerHTML=ks.flatMap(k=>{const F1=foOwn(k),N=own(k)-F1,fi=SL[cs].fo[k]||0;const an=SL[cs].an[k]||0;return [[0,N,cnt(k)-fi-an],[1,F1,fi],[2,RW.an&&RW.an[k]?1:0,an]].filter(([f,have])=>have>0&&(!F.v||(f<2&&F.v==(f?'f':'n')))).map(([f,have,used])=>`<div class="th art i-${k} ${eC(k)} ${okE(k,el)?'':'dim'}" data-k="${k}" data-a="pa"${f==1?' data-fo="1"':''}${f==2?' data-an="1"':''}>${f==2?anPop(k):''}<i class="bd co">${have>9?'9+':have}</i><i class=ct>${used}/${Math.min(lim(k),have)}</i><div class=nm style="height:16px;font-size:7px">${f==2?'🌟':f?'✨':''}${T[k].n}</div></div>`)}).join('')||'<div>ไม่พบการ์ดที่ตรงเงื่อนไข</div>'}
+foFix(SL[cs]);$('#pl').innerHTML=ks.flatMap(k=>{const F1=foOwn(k),N=own(k)-F1,fi=SL[cs].fo[k]||0;const an=SL[cs].an[k]||0;return [[0,N,cnt(k)-fi-an],[1,F1,fi],[2,+((RW.an&&RW.an[k])||0),an]].filter(([f,have])=>have>0&&(!F.v||(f<2&&F.v==(f?'f':'n')))).map(([f,have,used])=>`<div class="th art i-${k} ${eC(k)} ${okE(k,el)?'':'dim'}" data-k="${k}" data-a="pa"${f==1?' data-fo="1"':''}${f==2?' data-an="1"':''}>${f==2?anPop(k):''}<i class="bd co">${have>9?'9+':have}</i><i class=ct>${used}/${Math.min(lim(k),have)}</i><div class=nm style="height:16px;font-size:7px">${f==2?'🌟':f?'✨':''}${T[k].n}</div></div>`)}).join('')||'<div>ไม่พบการ์ดที่ตรงเงื่อนไข</div>'}
 /* ---------- core ---------- */
 const BDLOCK={kaze:'hop',inz:'beam',hikari:'fusion',mizu:'belw',hi:'seth',yami:'fhead',tp:'gball',nok:'hute',egg:'spyz',lan:'lcbd',mus:'mpact',lcf:'lcfb',alex:'edman',chess:'asgar',alic:'alicb',bun:'whey'};
 function bdFixDeck(c,lid){const bl=BDLOCK[lid];if(!bl||!Array.isArray(c))return c;let seen=0;const o=[];for(const k of c){if(T[k]&&T[k].t=='b'){if(!seen){seen=1;o.push(bl)}}else o.push(k)}return o}
@@ -2613,8 +2613,8 @@ if(a=='lead'){const s=SL[cs];if(!RW.ld[v]){const d=$('#dmsg');if(d)d.textContent
 if(a=='dsave'){save();const d=$('#dmsg');if(d)d.textContent='💾 บันทึก Deck '+(cs+1)+' แล้ว ('+SL[cs].cards.length+'/25)';return}
 if(a=='dir'){F.d=-F.d;return dbR()}
 if(a=='mat'||a=='slv'){const s=SL[cs];if(!RW.own.includes(v)){const d=$('#dmsg');if(d)d.textContent='🔒 ยังไม่ได้ปลดล็อก — รับได้จาก Rewards หรือ Shop';return}if(a=='mat')s.mat=v;else s.sv=v;dbOpt=null;save();return dbR()}
-if(a=='dr'){const s=SL[cs];if(s.cards[i]==BDLOCK[s.lid]){const d=$('#dmsg');if(d)d.textContent='🔒 บัดดี้ล็อกตามลีดเดอร์ เอาออกไม่ได้';return}dsel=s.cards[i];if(t.dataset.an&&s.an)delete s.an[dsel];if(t.dataset.fo&&s.fo&&s.fo[dsel]>0)s.fo[dsel]--;s.cards.splice(i,1);deckR();return poolR()}
-if(a=='pa'){const k=t.dataset.k,s=SL[cs];dsel=k;let w='';if(T[k].t=='b'&&BDLOCK[s.lid]&&k!=BDLOCK[s.lid])w='🔒 บัดดี้ล็อกตามลีดเดอร์ — ใช้ได้แค่ '+T[BDLOCK[s.lid]].n;else if(window.XEX&&XEX(k,s.cards,s.lid))w=XEX(k,s.cards,s.lid);else if(!okE(k,LD[s.lid].e)&&!(window.XOK&&XOK(k,s.cards,s.lid)))w='ธาตุไม่ตรงกับลีดเดอร์';else if(!elCanAdd(s.lid,s.cards,k))w='ลีดเดอร์ไร้ธาตุ: แต่ละธาตุใส่ได้ไม่เกิน 5 ใบในกองการ์ด';else if(s.cards.length>=25)w='เด็คเต็ม 25 ใบแล้ว';else if(s.cards.some(x=>x!=k&&(T[x].same||x)==(T[k].same||k)))w='นับเป็นการ์ดชื่อเดียวกัน ใส่รวมกันไม่ได้';else if(T[k].tr&&s.cards.some(x=>x!=k&&T[x].tr==T[k].tr))w='มอนสเตอร์เผ่า '+T[k].tr+' ใส่ได้แค่ใบเดียวในกองการ์ด';else if(cnt(k)>=mlim(k))w=own(k)<lim(k)?'มีการ์ดใบนี้ '+own(k)+' ใบ (ใส่ครบแล้ว)':'ใบนี้ใส่ได้สูงสุด '+lim(k)+' ใบ';else if(t.dataset.an){foFix(s);if(s.an[k])w='ใบอนิเมชั่นใส่ได้ 1 ใบ';else if(own(k)-foOwn(k)-(cnt(k)-(s.fo[k]||0))<=0)w='ต้องเหลือใบธรรมดาว่าง 1 ใบสำหรับใบอนิเมชั่น';else{s.cards.push(k);s.an[k]=1}}else{foFix(s);const isF=!!t.dataset.fo,fi=s.fo[k]||0,left=isF?foOwn(k)-fi:own(k)-foOwn(k)-(cnt(k)-fi);if(left<=0)w=(isF?'ใบฟอย':'ใบธรรมดา')+'ของการ์ดนี้ใส่ครบแล้ว';else{s.cards.push(k);if(isF)s.fo[k]=fi+1}}deckR();poolR();const d=$('#dmsg');if(d)d.textContent=w;return}
+if(a=='dr'){const s=SL[cs];if(s.cards[i]==BDLOCK[s.lid]){const d=$('#dmsg');if(d)d.textContent='🔒 บัดดี้ล็อกตามลีดเดอร์ เอาออกไม่ได้';return}dsel=s.cards[i];if(t.dataset.an&&s.an&&s.an[dsel]>0)s.an[dsel]--;if(t.dataset.fo&&s.fo&&s.fo[dsel]>0)s.fo[dsel]--;s.cards.splice(i,1);deckR();return poolR()}
+if(a=='pa'){const k=t.dataset.k,s=SL[cs];dsel=k;let w='';if(T[k].t=='b'&&BDLOCK[s.lid]&&k!=BDLOCK[s.lid])w='🔒 บัดดี้ล็อกตามลีดเดอร์ — ใช้ได้แค่ '+T[BDLOCK[s.lid]].n;else if(window.XEX&&XEX(k,s.cards,s.lid))w=XEX(k,s.cards,s.lid);else if(!okE(k,LD[s.lid].e)&&!(window.XOK&&XOK(k,s.cards,s.lid)))w='ธาตุไม่ตรงกับลีดเดอร์';else if(!elCanAdd(s.lid,s.cards,k))w='ลีดเดอร์ไร้ธาตุ: แต่ละธาตุใส่ได้ไม่เกิน 5 ใบในกองการ์ด';else if(s.cards.length>=25)w='เด็คเต็ม 25 ใบแล้ว';else if(s.cards.some(x=>x!=k&&(T[x].same||x)==(T[k].same||k)))w='นับเป็นการ์ดชื่อเดียวกัน ใส่รวมกันไม่ได้';else if(T[k].tr&&s.cards.some(x=>x!=k&&T[x].tr==T[k].tr))w='มอนสเตอร์เผ่า '+T[k].tr+' ใส่ได้แค่ใบเดียวในกองการ์ด';else if(cnt(k)>=mlim(k))w=own(k)<lim(k)?'มีการ์ดใบนี้ '+own(k)+' ใบ (ใส่ครบแล้ว)':'ใบนี้ใส่ได้สูงสุด '+lim(k)+' ใบ';else if(t.dataset.an){foFix(s);if((s.an[k]||0)>=+((RW.an&&RW.an[k])||0))w='ใบอนิเมชั่นของการ์ดนี้ใส่ครบแล้ว';else if(own(k)-foOwn(k)-(cnt(k)-(s.fo[k]||0))<=0)w='ต้องเหลือใบธรรมดาว่าง 1 ใบสำหรับใบอนิเมชั่น';else{s.cards.push(k);s.an[k]=(s.an[k]||0)+1}}else{foFix(s);const isF=!!t.dataset.fo,fi=s.fo[k]||0,left=isF?foOwn(k)-fi:own(k)-foOwn(k)-(cnt(k)-fi);if(left<=0)w=(isF?'ใบฟอย':'ใบธรรมดา')+'ของการ์ดนี้ใส่ครบแล้ว';else{s.cards.push(k);if(isF)s.fo[k]=fi+1}}deckR();poolR();const d=$('#dmsg');if(d)d.textContent=w;return}
 if(a=='pre'){SL[cs].cards=preset(SL[cs].lid);SL[cs].cards=bdSlot(SL[cs]);deckR();return poolR()}if(a=='clr'){SL[cs].cards=[];SL[cs].cards=bdSlot(SL[cs]);deckR();return poolR()}
 if(!G)return;
 if(a=='vdeck')return zoneView(i,0);if(a=='vdz')return zoneView(i,1);if(a=='vrm')return zoneView(i,2);
@@ -9687,13 +9687,13 @@ document.head.appendChild(css);
 /* นูนในสนาม (ภาพนิ่ง): โผล่เหนือขอบบน ไม่บังชื่อ/ATK/HP */
 const fs=document.createElement('style');
 fs.textContent=`.c.ofx{overflow:visible!important;box-shadow:inset 0 0 0 200px #0006}
-.c.ofx .ofp{position:absolute;left:-7%;width:114%;top:-16%;height:82%;overflow:hidden;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
-.ofp img{display:block;width:100%;filter:drop-shadow(0 2px 3px #000c)}
+.c.ofx .ofp{position:absolute;left:-7%;width:114%;top:0;bottom:0;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(#000 62%,rgba(0,0,0,.25) 82%,transparent 96%);mask-image:linear-gradient(#000 62%,rgba(0,0,0,.25) 82%,transparent 96%)}
+.ofp img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 3px #000c)}
 .c.ofx .bd,.c.ofx .nm{z-index:2}
 .c.ofx.i-skwocha .ofp img{animation:ofw 2.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes ofw{50%{transform:translateY(-2%) skewX(-2.5deg)}}
 @media(prefers-reduced-motion:reduce){.c.ofx .ofp img{animation:none!important}}
-.c.ofx.i-mino .ofp{left:-22%;width:144%;top:-22%;height:88%}`;
+.c.ofx.i-mino .ofp{left:-22%;width:144%}`;
 document.head.appendChild(fs);
 let wait=0;
 const field=()=>{wait=0;mig();document.querySelectorAll('.c.art[data-k]').forEach(c=>{const k=c.dataset.k;
@@ -9744,15 +9744,15 @@ const step=k=>{if(UQ.includes(k))return uqOwn(k)&&(T[k].t!='u'||((RW.fo&&RW.fo[k
 const ANRATE=0.001;
 const pack=window.packBuy;
 if(pack)window.packBuy=function(){const old=PK,r=pack.apply(this,arguments);
- try{if(PK&&PK!==old){mig();const got=[];PK.r.forEach(k=>{if(M[k]&&!(RW.an&&RW.an[k])&&Math.random()<ANRATE){RW.an=RW.an||{};RW.an[k]=1;got.push(k)}});
+ try{if(PK&&PK!==old){mig();const got=[];PK.r.forEach(k=>{if(M[k]&&((RW.an&&RW.an[k])||0)<lim(k)&&Math.random()<ANRATE){RW.an=RW.an||{};RW.an[k]=+(RW.an[k]||0)+1;got.push(k)}});
   if(got.length){rwSave();rwBanner('🌟 ได้แอนิเมชันจากซอง!',got.map(k=>({t:'card',k,n:1})))}}}catch(e){console.error('anim gacha',e)}
  return r};
 window.anBtn=(b,k)=>{mig();if(!M[k])return'';
-  if(RW.an&&RW.an[k])return'<div style="font-size:11px">🌟 มีแอนิเมชันแล้ว</div>';
-  if(!step(k))return'';
-  return `<button class=s style="font-size:11px;padding:2px 6px;margin-top:3px" ${bxP(b)>=price(k)?'':'disabled'} onclick="anBuy(${b},'${k}')">🌟 ${price(k)}</button>`};
-window.anBuy=(b,k)=>{const can=()=>M[k]&&step(k)&&bxP(b)>=price(k)&&!(RW.an&&RW.an[k]);if(!can())return;
- bxAsk('แลก 🌟 แอนิเมชัน<br>'+T[k].n+'<br>ใช้ '+price(k)+' แต้มตู้ '+BXS[b].id,()=>{if(!can())return;bxAdd(b,-price(k));RW.an=RW.an||{};RW.an[k]=1;rwSave();bvR(b)})};
+  const n=+((RW.an&&RW.an[k])||0),have=n?'<div style="font-size:11px">🌟 แอนิเมชัน '+n+'/'+lim(k)+'</div>':'';if(n>=lim(k))return have;
+  if(!step(k))return have;
+  return have+`<button class=s style="font-size:11px;padding:2px 6px;margin-top:3px" ${bxP(b)>=price(k)?'':'disabled'} onclick="anBuy(${b},'${k}')">🌟 ${price(k)}</button>`};
+window.anBuy=(b,k)=>{const can=()=>M[k]&&step(k)&&bxP(b)>=price(k)&&((RW.an&&RW.an[k])||0)<lim(k);if(!can())return;
+ bxAsk('แลก 🌟 แอนิเมชัน<br>'+T[k].n+'<br>ใช้ '+price(k)+' แต้มตู้ '+BXS[b].id,()=>{if(!can())return;bxAdd(b,-price(k));RW.an=RW.an||{};RW.an[k]=+(RW.an[k]||0)+1;rwSave();bvR(b)})};
 window.anSee=k=>setTimeout(()=>{const q=document.getElementById('pop');if(!q)return;PREV=k;q.innerHTML=info(k)+'<div style="opacity:.7">แตะเพื่อปิด</div>';q.style.display='flex';
  q.onclick=e=>{e.stopPropagation();q.style.display='none';PREV=null;q.onclick=null}},80);
 function draw(ms){raf=0;if(!cv.isConnected||!cv.offsetParent){return}

@@ -933,7 +933,7 @@ $('#db').innerHTML=`<div class=w><div class=dbt><div class=bar style="margin:2px
 ${dbOpt=='ld'?`<div class=opt>${Object.keys(LD).map(l=>{const lk=RW.ld[l]?'':'lk',lo=RW.ld[l]?'':'<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:14px">🔒</span>';return `<div style="display:flex;gap:2px;align-items:center;padding:2px;border-radius:8px;cursor:pointer;${s.lid==l?'outline:2px solid var(--gd)':''}" data-a="lead" data-v="${l}"><div class="th art i-${LD[l].b} e-${LD[l].e} ${lk}" style="width:40px;aspect-ratio:auto;height:46px" data-k="${LD[l].b}">${lo}</div><div class="th art i-${LD[l].t} e-${LD[l].e} ${lk}" style="width:40px;aspect-ratio:auto;height:46px" data-k="${LD[l].t}">${lo}</div></div>`}).join('')}<small style="flex:1;min-width:120px">ซ้าย=ลีดเดอร์ ขวา=ลีดเดอร์เปลี่ยน · ได้จาก Starter Deck ซื้อครั้งแรก · การ์ดที่ใส่ในเด็คนี้ไม่ได้จะไม่แสดง</small></div>`:''}${dbOpt=='mat'?`<div class=opt>${Object.keys(MATS).map(m=>`<div class="mt-${m} ${s.mat==m?'sel':''} ${RW.own.includes(m)?'':'lk'}" data-a="mat" data-v="${m}" style="width:64px;height:32px;background-size:100% 100%;border:2px solid var(--ln);border-radius:5px;cursor:pointer;position:relative">${RW.own.includes(m)?'':'<span style="position:absolute;inset:0;display:grid;place-items:center">🔒</span>'}</div>`).join('')}</div>`:''}${dbOpt=='slv'?`<div class=opt>${Object.keys(SLV).map(m=>`<div class="back sv-${m} ${s.sv==m?'sel':''} ${RW.own.includes(m)?'':'lk'}" data-a="slv" data-v="${m}" style="width:30px;height:42px;border:2px solid var(--ln);border-radius:5px;cursor:pointer;position:relative">${RW.own.includes(m)?'':'<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:11px">🔒</span>'}</div>`).join('')}</div>`:''}
 <div id=dmsg style="min-height:15px;font-size:11px;color:var(--gd)">${RW.ld[s.lid]?'':'🔒 Deck นี้ใช้ลีดเดอร์ที่ยังไม่ปลดล็อก — เล่นไม่ได้จนกว่าจะได้จาก Starter Deck'}</div></div>
 <div class=dbc>
-<div class=dbp><div><b>เด็คหลัก <span id=cnt></span></b> <small>(แตะเพื่อเอาออก) · v3</small></div><div class=sc><div id=dk class=gr></div><div id=inf style="margin-top:6px"></div></div><div class=bar style="margin:4px 0 0"><button data-a="dsave">💾 บันทึกเด็ค</button><button class="${s.lk?'':'s'}" data-a="dlock">${s.lk?'🔒 ล็อกอยู่ (กดเพื่อปลด)':'🔓 ล็อคเด็ค'}</button><button class=s data-a="clr">ล้างเด็ค</button></div></div>
+<div class=dbp><div><b>เด็คหลัก <span id=cnt></span></b> <small>(แตะเพื่อเอาออก) · v4</small></div><div class=sc><div id=dk class=gr></div><div id=inf style="margin-top:6px"></div></div><div class=bar style="margin:4px 0 0"><button data-a="dsave">💾 บันทึกเด็ค</button><button class="${s.lk?'':'s'}" data-a="dlock">${s.lk?'🔒 ล็อกอยู่ (กดเพื่อปลด)':'🔓 ล็อคเด็ค'}</button><button class=s data-a="clr">ล้างเด็ค</button></div></div>
 <div class=dbp><div class=fl><input class=sp data-f="q" placeholder="ค้นหาชื่อการ์ด" value="${F.q}">
 <select data-f="s">${[['cost','เรียง: คอสต์'],['level','เรียง: เลเวล'],['atk','เรียง: ATK'],['hp','เรียง: HP'],['name','เรียง: ชื่อ']].map(([v,t])=>`<option value="${v}" ${F.s==v?'selected':''}>${t}</option>`).join('')}</select><button class=s data-a="dir">${F.d>0?'↑ ต่ำ→สูง':'↓ สูง→ต่ำ'}</button>
 <select data-f="e"><option value="">ธาตุ: ทั้งหมด</option><option value="kaze" ${F.e=='kaze'?'selected':''}>風 ลม</option><option value="inz" ${F.e=='inz'?'selected':''}>稲妻 สายฟ้า</option><option value="hikari" ${F.e=='hikari'?'selected':''}>光 แสง</option><option value="mizu" ${F.e=='mizu'?'selected':''}>水 น้ำ</option><option value="hi" ${F.e=='hi'?'selected':''}>火 ไฟ</option><option value="tsuchi" ${F.e=='tsuchi'?'selected':''}>土 ดิน</option><option value="yami" ${F.e=='yami'?'selected':''}>闇 ความมืด</option><option value="none" ${F.e=='none'?'selected':''}>ไร้ธาตุ なし</option></select>
@@ -9855,14 +9855,14 @@ document.head.appendChild(st);
 let w=0;const add=()=>{w=0;document.querySelectorAll('.c.ofx').forEach(c=>{if(c.querySelector(':scope>.ofl'))return;const i=document.createElement('i');i.className='ofl';c.insertBefore(i,c.querySelector(':scope>.ofp'))})};
 new MutationObserver(()=>{if(!w)w=requestAnimationFrame(add)}).observe(document.body,{childList:true,subtree:true});
 /* หน้าโชว์ตอนสุ่มได้การ์ดแอนิเมชัน */
-window.anPop=list=>{const k=list.shift();if(!k)return;const src=(window.ANCUT||{})[k]||IMG[k];
+window.anShow=list=>{const k=list.shift();if(!k)return;const src=(window.ANCUT||{})[k]||IMG[k];
  const d=document.createElement('div');d.className='apk';
  d.innerHTML=`<div class=cd><div class=bg></div><div class=ch><img src="${src}" alt=""></div></div><b>🌟 ได้แอนิเมชัน: ${T[k].n}</b><small>แตะเพื่อปิด</small>`;
- d.onclick=()=>{d.remove();window.anPop(list)};document.body.appendChild(d)};
+ d.onclick=()=>{d.remove();window.anShow(list)};document.body.appendChild(d)};
 const buy=window.packBuy;
 if(buy)window.packBuy=function(){const old=Object.assign({},RW.an),r=buy.apply(this,arguments);
  const got=Object.keys(RW.an||{}).filter(k=>RW.an[k]>(old[k]||0));
- if(got.length){const b=document.getElementById('rb');if(b)b.remove();window.anPop(got)}return r};
+ if(got.length){const b=document.getElementById('rb');if(b)b.remove();window.anShow(got)}return r};
 }catch(e){console.error('anim pop',e)}})();
 </script>
 <style>#pl .th[data-k="skvara"],#pl .th[data-k="skmawl"]{display:none!important}</style>

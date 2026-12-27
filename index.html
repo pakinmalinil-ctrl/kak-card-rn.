@@ -6958,7 +6958,7 @@ const ab={stage:'m',keys:[],q:'',res:''};
 const X=k=>String((T[k]&&T[k].x)||'');
 const subs=k=>String(T[k].ty||'').split('/').map(x=>x.trim().toUpperCase()).filter(Boolean).slice(1);
 const mlm=k=>Math.min((T[k].mx||(T[k].t=='b'||T[k].tr?1:3)),own(k));
-function elig(s){const el=LD[s.lid].e;return POOL.filter(k=>T[k]&&T[k].t!='L'&&own(k)>0&&okE(k,el))}
+function elig(s){const el=LD[s.lid].e;return POOL.filter(k=>T[k]&&T[k].t!='L'&&own(k)>0&&k!='skvara'&&k!='skmawl'&&okE(k,el))}
 function qual(k,st){const d=T[k],c=d.c||0,x=X(k),tx=x.length>40?1:0;let v;
  if(d.t=='u')v=(d.a||0)*1.3+(d.h||0)*.9-c*CW[st]+tx*1.2+(d.dep?.5:0);
  else if(d.t=='b')v=-1;
@@ -9811,6 +9811,40 @@ const loop=ms=>{requestAnimationFrame(loop);if(ms-last<33)return;last=ms;const T
   document.querySelectorAll('#menu .bshero').forEach(el=>{if(CARD[el.dataset.k])draw(el,CARD[el.dataset.k],T)})}catch(e){}};
 requestAnimationFrame(loop)}catch(e){console.error('boss motion',e)}})();
 </script>
+<script>
+/* ===== ANIM POP + FOIL (เพิ่มใหม่ · ลบบล็อกนี้ได้) ===== */
+(()=>{try{
+const st=document.createElement('style');
+st.textContent=`
+.c.ofx .ofp{top:-12%;overflow:hidden}
+.c.ofx .ofp img{height:auto;object-fit:fill}
+.ofl,.apk .bg{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#ff5fa2,#ffd86b,#6bffb8,#5fc8ff,#b388ff,#ff5fa2) 0 0/300% 300%;animation:oflm 4s linear infinite}
+.c.ofx .ofl{z-index:0;opacity:.6;mix-blend-mode:screen}
+.ofl::after,.apk .bg::after{content:'';position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(60deg,#fff0 0 9px,#fff6 11px,#fff0 13px 22px)}
+@keyframes oflm{to{background-position:300% 0}}
+#dk .th .anp,#pl .th .anp{top:-14%}
+.apk{position:fixed;inset:0;z-index:20000;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;text-align:center}
+.apk .cd{position:relative;width:min(66vw,280px,40vh);aspect-ratio:5/8;margin-top:8vh;border-radius:16px;animation:apkIn .7s cubic-bezier(.2,1.5,.4,1)}
+.apk .bg{border:4px solid #e8ddc0;box-shadow:0 0 30px #b388ff}
+.apk .ch{position:absolute;left:-8%;width:116%;top:-14%;bottom:2px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.apk .ch img{display:block;width:100%;filter:drop-shadow(0 6px 8px #000c)}
+@keyframes apkIn{from{transform:scale(.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ofl,.apk .bg,.apk .cd{animation:none}}`;
+document.head.appendChild(st);
+let w=0;const add=()=>{w=0;document.querySelectorAll('.c.ofx').forEach(c=>{if(c.querySelector(':scope>.ofl'))return;const i=document.createElement('i');i.className='ofl';c.insertBefore(i,c.querySelector(':scope>.ofp'))})};
+new MutationObserver(()=>{if(!w)w=requestAnimationFrame(add)}).observe(document.body,{childList:true,subtree:true});
+/* หน้าโชว์ตอนสุ่มได้การ์ดแอนิเมชัน */
+window.anPop=list=>{const k=list.shift();if(!k)return;const src=(window.ANCUT||{})[k]||IMG[k];
+ const d=document.createElement('div');d.className='apk';
+ d.innerHTML=`<div class=cd><div class=bg></div><div class=ch><img src="${src}" alt=""></div></div><b>🌟 ได้แอนิเมชัน: ${T[k].n}</b><small>แตะเพื่อปิด</small>`;
+ d.onclick=()=>{d.remove();window.anPop(list)};document.body.appendChild(d)};
+const buy=window.packBuy;
+if(buy)window.packBuy=function(){const old=Object.assign({},RW.an),r=buy.apply(this,arguments);
+ const got=Object.keys(RW.an||{}).filter(k=>RW.an[k]>(old[k]||0));
+ if(got.length){const b=document.getElementById('rb');if(b)b.remove();window.anPop(got)}return r};
+}catch(e){console.error('anim pop',e)}})();
+</script>
+<style>#pl .th[data-k="skvara"],#pl .th[data-k="skmawl"]{display:none!important}</style>
 </body></html>
 
 <script>

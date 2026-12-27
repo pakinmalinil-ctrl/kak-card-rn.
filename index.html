@@ -949,9 +949,9 @@ const foOwn=k=>Math.min((RW.fo&&RW.fo[k])||0,own(k));
 function foFix(s){const n={},first=!s.fo,o=s.fo||{},r={};s.cards.forEach(k=>n[k]=(n[k]||0)+1);
  for(const k in n){const F=foOwn(k);let f=first?F:(o[k]||0);f=Math.max(f,n[k]-(own(k)-F));f=Math.min(f,F,n[k]);if(f>0)r[k]=f}s.fo=r;const an={};for(const k in s.an||{})if(RW.an&&RW.an[k]&&(n[k]||0)-(r[k]||0)>0)an[k]=Math.min(+s.an[k],+RW.an[k],n[k]-(r[k]||0));s.an=an}
 function anPop(k){const c=window.ANCUT&&ANCUT[k];return c?`<span class=anp><img src="${c}" alt=""${k=='sksluck'?' style="transform:scaleX(-1)"':''}></span>`:''}
-function deckR(){const s=SL[cs];s.cards.sort((a,b)=>(T[a].c||0)-(T[b].c||0)||a.localeCompare(b));
+function deckR(){const s=SL[cs];{/* การ์ดที่ไฟล์นี้ไม่รู้จัก: พักไว้ใน s.lost ไม่ลบทิ้ง */const lost=s.lost||[],keep=s.cards.filter(k=>T[k]),wait=lost.filter(k=>!T[k]).concat(s.cards.filter(k=>!T[k]));lost.filter(k=>T[k]).forEach(k=>(keep.length<25?keep:wait).push(k));s.cards=keep;if(wait.length)s.lost=wait;else delete s.lost}s.cards.sort((a,b)=>(T[a].c||0)-(T[b].c||0)||a.localeCompare(b));
 foFix(s);const seen={};$('#dk').innerHTML=s.cards.map((k,i)=>{seen[k]=(seen[k]||0)+1;const an=seen[k]>cnt(k)-(s.an[k]||0),f=!an&&seen[k]>cnt(k)-(s.fo[k]||0)-(s.an[k]||0);return `<div class="th art i-${k} ${eC(k)}" data-k="${k}" data-a="dr" data-i="${i}"${f?' data-fo="1"':''}${an?' data-an="1"':''}>${an?anPop(k):''}<div class=nm style="height:16px;font-size:7px">${an?'🌟':f?'✨':''}${T[k].n}</div></div>`}).join('')+'<div class="th em"></div>'.repeat(25-s.cards.length);
-$('#cnt').textContent=s.cards.length+'/25';$('#inf').innerHTML=info(dsel);save()}
+$('#cnt').textContent=s.cards.length+'/25';$('#inf').innerHTML=info(dsel)+(s.lost?'<div style="color:#ffb74d;font-size:12px;margin-top:6px">⚠️ พักการ์ดที่เกมไม่รู้จักไว้ '+s.lost.length+' ใบ: '+dkE(s.lost.join(', '))+'</div>':'');save()}
 function poolR(){const el=LD[SL[cs].lid].e;let ks=POOL.filter(k=>{const d=T[k];return own(k)>0&&(!F.e||d.e==F.e||(d.e=='duo'&&d.es.indexOf(F.e)>=0))&&(!F.t||d.t==F.t)&&(F.c===''||d.c==+F.c)&&(F.l===''||(d.lv!=null&&d.lv==+F.l))&&(!F.q||d.n.includes(F.q))});
 const kf={cost:d=>d.c??-1,atk:d=>d.a??-1,hp:d=>d.h??-1,level:d=>d.lv??-1};
 ks.sort((a,b)=>F.s=='name'?F.d*T[a].n.localeCompare(T[b].n,'th'):(F.d*(kf[F.s](T[a])-kf[F.s](T[b]))||T[a].n.localeCompare(T[b].n,'th')));
